@@ -246,10 +246,27 @@
           "image": "substep1.jpg"
         }
       ]
+    },
+    {
+      "id": 12,
+      "title": "Plug the power cable back into the back of the computer case.",
+      "substeps": [
+        {
+          "text": "Plug the power cable back into the back of the computer case.",
+          "target": "power-cable",
+          "partName": "power cable",
+          "hazard": true,
+          "hazardText": "Static electricity risk. Confirm that precautions are taken.",
+          "polygons": [
+            "0,1725 100,1725 100,1825 0,1825"
+          ],
+          "image": "power_removed.jpg"
+        }
+      ]
     }
   ],
   "id": "ram",
   "imagesDir": "images/",
   "defaultImage": "full_case.jpg",
-  "completionImage": "power_removed.jpg"
+  "completionImage": "full_case.jpg"
 }

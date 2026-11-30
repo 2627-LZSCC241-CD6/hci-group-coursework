@@ -3,7 +3,7 @@
   "title": "Replace graphics card in a PC",
   "imagesDir": "images/",
   "defaultImage": "full_case.jpg",
-  "completionImage": "power_removed.jpg",
+  "completionImage": "full_case.jpg",
   "steps": [
     {
       "id": 1,
@@ -146,7 +146,7 @@
         {
           "text": "Click the old graphics card to remove it from the slot.",
           "target": "old-gpu",
-          "partName": "old graphics card",
+          "partName": "graphics card",
           "hazard": false,
           "polygons": [
             "150,1030 1270,1030 1270,1190 150,1190"
@@ -286,6 +286,23 @@
             "100,50 200,50 200,150 100,150"
           ],
           "image": "substep1.jpg"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Plug the power cable back into the back of the computer case.",
+      "substeps": [
+        {
+          "text": "Plug the power cable back into the back of the computer case.",
+          "target": "power-cable",
+          "partName": "power cable",
+          "hazard": true,
+          "hazardText": "Static electricity risk. Confirm that precautions are taken.",
+          "polygons": [
+            "0,1725 100,1725 100,1825 0,1825"
+          ],
+          "image": "power_removed.jpg"
         }
       ]
     }
