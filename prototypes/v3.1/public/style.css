@@ -591,3 +591,25 @@ body.guide-photo-visible #guidePlaceholder {
 }
 
 @media (max-width: 700px) { .procedure-cards { grid-template-columns: 1fr; } }
+
+/* ---------- Bottom bar: same columns as the panels above (v3) ---------- */
+.bottom-bar { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 300px; column-gap: 20px; align-items: center; }
+.guide-nav { grid-column: 1; grid-row: 1; display: flex; justify-content: center; }
+/* Back and Next stay centred under the Guide panel; Redo hangs to their right without moving them. */
+.nav-pair { position: relative; display: flex; gap: 8px; }
+#redoBtn { position: absolute; left: 100%; margin-left: 8px; white-space: nowrap; }
+.bottom-bar .controls { grid-column: 2; grid-row: 1; }
+.guide-nav button { font-size: 16px; padding: 10px 18px; border: none; border-radius: 6px; background: #2563eb; color: white; cursor: pointer; }
+.guide-nav button:hover:not(:disabled) { background: #1d4ed8; }
+.guide-nav button:disabled { background: #9ca3af; cursor: not-allowed; }
+.guide-nav #redoBtn { background: #475569; }
+.guide-nav #redoBtn:disabled { background: #9ca3af; }
+.panel-caption { overflow-y: auto; }
+.panel-caption.reviewing { background: #fef3c7; color: #78350f; }
+@media (max-width: 1300px) { .bottom-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 900px) {
+  .bottom-bar { grid-template-columns: 1fr; row-gap: 8px; }
+  .guide-nav, .bottom-bar .controls { grid-column: 1; grid-row: auto; }
+  .nav-pair { flex-wrap: wrap; justify-content: center; }
+  #redoBtn { position: static; margin-left: 0; }
+}

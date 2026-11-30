@@ -78,7 +78,7 @@
 
         <!-- Short orientation captions. Edit the wording here. -->
         <p class="panel-caption manual-only">Read the steps here. You cannot click this side.</p>
-        <p class="panel-caption guide-only">The highlighted part shows what to do. You cannot click this side.</p>
+        <p id="reviewStatus" class="panel-caption guide-only" role="status" aria-live="polite">The highlighted part shows what to do. You cannot click this side.</p>
       </section>
 
       <!-- RIGHT: hardware simulation, identical in both tabs, never highlighted. -->
@@ -95,7 +95,7 @@
         </div>
         <p id="feedback" class="feedback"></p>
         <p class="panel-caption manual-only">Click the correct part here to carry out each step.</p>
-        <p class="panel-caption guide-only">Click the matching part here. It is not highlighted.</p>
+        <p class="panel-caption guide-only">Click the matching part here, then press Next under the guide.</p>
       </section>
 
       <!-- RIGHT SIDE COLUMN: reserved for future features. -->
@@ -104,13 +104,22 @@
       </aside>
     </div>
 
+    <!-- Bottom bar uses the same columns as the panels above: guide buttons under Guide, controls under Hardware. -->
+    <div class="bottom-bar">
+    <div id="guideNav" class="guide-nav guide-only" aria-label="Guide navigation">
+      <div class="nav-pair">
+        <button id="backBtn" type="button" disabled>Back</button>
+        <button id="nextBtn" type="button" disabled>Next</button>
+        <button id="redoBtn" type="button" disabled aria-label="Redo this substep" title="Redo this substep">Redo</button>
+      </div>
+    </div>
     <section class="controls">
       <button id="startBtn" disabled>Start</button>
-      <button id="backBtn">Back</button>
       <button id="pauseBtn">Pause</button>
       <button id="endBtn" type="button" disabled>End run</button>
       <button id="exportBtn" disabled>Export log</button>
     </section>
+    </div>
   </div>
 
   <div id="errorWarning" class="error-warning" role="alert" aria-atomic="true" hidden></div>

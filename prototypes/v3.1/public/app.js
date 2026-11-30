@@ -1,7 +1,7 @@
 // One Step at a Time v3: two conditions (Manual / Interactive guide) sharing
 // one hardware simulation. All UI text and comments are intentionally in English.
 let IMAGES_DIR = "images/";
-let COMPLETION_IMAGE = "power_removed.jpg"; // Final photo inside images/; change this filename.
+let COMPLETION_IMAGE = "full_case.jpg"; // Final photo inside images/; change this filename.
 let DEFAULT_IMAGE = "full_case.jpg";
 
 // Error pop-up texts. Manual keeps a generic message; the guide explains.
@@ -15,6 +15,7 @@ const instructionEl = $("instruction"), feedbackEl = $("feedback");
 const clickAreasEl = $("clickAreas"), machineImg = $("machine"), overlayEl = $("overlay");
 const guideImg = $("guideImg"), guideOverlay = $("guideOverlay"), guideAreasEl = $("guideAreas");
 const startBtn = $("startBtn"), backBtn = $("backBtn"), pauseBtn = $("pauseBtn");
+const nextBtn = $("nextBtn"), redoBtn = $("redoBtn"), reviewStatus = $("reviewStatus");
 const endBtn = $("endBtn"), menuBtn = $("menuBtn");
 const exportBtn = $("exportBtn"), warningEl = $("errorWarning");
 const tabButtons = [$("tabManual"), $("tabGuide")];
@@ -30,6 +31,43 @@ let session = null, sessionStart = 0;
 let warningTimer, imageRequest = 0;
 let procedureId = "", procedureRequest = 0;
 const procedureCatalog = {};
+// frontier is the first unconfirmed action. Earlier actions are read-only history.
+let actionList = [], frontier = 0;
+const actionProgress = new Map();
+const acknowledgedHazards = new Set();
+let navigationLocked = false, navigationTimer;
+const IDLE_GUIDE_TEXT = "The highlighted part shows what to do. You cannot click this side.";
+function actionIndex() {
+  return actionList.findIndex(p => p.si === currentStep && p.ui === currentSubstep);
+}
+function isReviewing() { return mode === "guide" && actionIndex() < frontier; }
+function actionDone() { return clickedZones.size === currentAction().polygons.length; }
+function syncCompletedSteps() {
+  completedSteps.clear();
+  steps.forEach((step, si) => {
+    if (actionList.filter(p => p.si === si).every(p => actionList.indexOf(p) < frontier)) completedSteps.add(si);
+  });
+}
+function renderNavigation() {
+  const active = mode === "guide" && isRunning;
+  const blocked = !active || isPaused || hazardOpen || !imageReady || navigationLocked;
+  backBtn.disabled = blocked || actionIndex() <= 0;
+  nextBtn.disabled = blocked || (!isReviewing() && !actionDone());
+  redoBtn.disabled = blocked || !isReviewing();
+  redoBtn.style.visibility = active && isReviewing() ? "visible" : "hidden";
+  nextBtn.textContent = active && actionIndex() === actionList.length - 1 ? "Finish" : "Next";
+  reviewStatus.textContent = !active ? IDLE_GUIDE_TEXT : isReviewing()
+    ? `Viewing completed step ${currentStep + 1}.${currentSubstep + 1}. Redo resets this and all later substeps.`
+    : actionDone() ? "Action completed. Press Next to confirm." : "Click the matching part on the right, then press Next.";
+  reviewStatus.classList.toggle("reviewing", active && isReviewing());
+}
+function lockNavigation() {
+  clearTimeout(navigationTimer); navigationLocked = true; renderNavigation();
+  navigationTimer = setTimeout(() => { navigationLocked = false; renderNavigation(); }, 400);
+}
+function visitAction(index) {
+  const p = actionList[index]; showAction(p.si, p.ui);
+}
 
 function partName(a) {
   return a.partName || (a.target ? a.target.replace(/-/g, " ") : "correct part");
@@ -44,11 +82,14 @@ function showHazard(a) {
   $("hazardText").textContent = a.hazardText || a.text;
   $("workspace").inert = true;
   hazardDialog.showModal(); doneBtn.focus();
+  renderNavigation();
   logEvent("hazard_shown", { text: a.hazardText || a.text });
 }
 doneBtn.addEventListener("click", function acknowledgeHazard() {
   logEvent("hazard_acknowledged", { responseMs: Math.round(performance.now() - hazardShownAt) });
+  acknowledgedHazards.add(actionIndex());
   hazardOpen = false; hazardDialog.close(); $("workspace").inert = false;
+  renderNavigation();
   if (previousFocus && previousFocus.isConnected) previousFocus.focus();
 });
 hazardDialog.addEventListener("cancel", e => e.preventDefault());
@@ -68,7 +109,7 @@ function setMode(next) {
 function renderTabs() {
   endBtn.disabled = !isRunning;
   menuBtn.disabled = isRunning;
-  backBtn.disabled = mode === "manual" || !isRunning || isPaused || (currentStep === 0 && currentSubstep === 0);
+  renderNavigation();
   tabButtons.forEach(b => { b.disabled = isRunning; });
   $("tabHint").textContent = isRunning ? "Tabs are locked during a run. Finish or use End run to switch." : "";
 }
@@ -195,7 +236,7 @@ function logEvent(event, details = {}) {
   if (!session || session.status !== "running") return;
   session.events.push({ event, mode, elapsedMs: Math.round(performance.now() - sessionStart),
     stepIndex: currentStep, stepId: steps[currentStep].id,
-    substepIndex: currentSubstep, ...details });
+    substepIndex: currentSubstep, actionIndex: actionIndex(), ...details });
 }
 function closeSession(status) {
   if (!session || session.status !== "running") return;
@@ -236,7 +277,10 @@ async function loadProcedure(url) {
     if (request !== procedureRequest) return;
     const nextSteps = data.draft === true ? [] : normalizeSteps(data.steps);
     ++imageRequest;
-    steps = nextSteps; procedureId = data.id || url;
+    steps = nextSteps;
+    actionList = steps.flatMap((step, si) => step.substeps.map((a, ui) => ({ si, ui })));
+    frontier = 0; actionProgress.clear(); acknowledgedHazards.clear();
+    procedureId = data.id || url;
     procedureTitle = data.title || "Procedure";
     IMAGES_DIR = data.imagesDir || "images/";
     if (!IMAGES_DIR.endsWith("/")) IMAGES_DIR += "/";
@@ -360,9 +404,9 @@ function updateFeedback() {
 // clickable polygons on an unrelated old photo.
 function showAction(si, ui) {
   currentStep = si; currentSubstep = ui;
-  invalidateTaskListFrom(si);
+  clickedZones = new Set(mode === "guide" ? (actionProgress.get(actionIndex()) || []) : []);
+  imageReady = false;
   renderTaskList(); renderTabs();
-  clickedZones = new Set(); imageReady = false;
   hideWarning(); clickAreasEl.replaceChildren(); guideAreasEl.replaceChildren();
   const request = ++imageRequest, a = currentAction();
   instructionEl.textContent = a.text;
@@ -377,9 +421,9 @@ function showAction(si, ui) {
     imageReady = true;
     createClickAreas(w, h);
     if (mode === "guide") { createGuideAreas(); document.body.classList.add("guide-photo-visible"); }
-    updateFeedback(); fitScenes();
+    updateFeedback(); renderNavigation(); fitScenes();
     logEvent("substep_ready", { image: a.image || DEFAULT_IMAGE });
-    if (a.hazard && mode === "guide") showHazard(a);
+    if (a.hazard && mode === "guide" && !isReviewing() && !acknowledgedHazards.has(actionIndex())) showHazard(a);
   };
   image.onerror = () => {
     if (request !== imageRequest || !isRunning) return;
@@ -393,7 +437,7 @@ function nextAction() {
   else if (currentStep + 1 < steps.length) showAction(currentStep + 1, 0);
   else finishProcedure();
 }
-function canClick() { return isRunning && !isPaused && !hazardOpen && imageReady; }
+function canClick() { return isRunning && !isPaused && !hazardOpen && imageReady && (mode !== "guide" || (!isReviewing() && !actionDone())); }
 function registerError(kind, details, guideMessage) {
   errors += 1;
   logEvent("wrong_click", { kind, ...details, errors });
@@ -419,9 +463,16 @@ function handleAreaClick(si, ui, zi) {
     return;
   }
   if (clickedZones.has(zi)) { logEvent("repeat_click", details); return; }
-  clickedZones.add(zi); logEvent("correct_click", details);
+  clickedZones.add(zi);
+  if (mode === "guide") actionProgress.set(actionIndex(), [...clickedZones]);
+  logEvent("correct_click", details);
   refreshGuideStyles(); updateFeedback();
   if (clickedZones.size === currentAction().polygons.length) {
+    if (mode === "guide") {
+      logEvent("part_clicked_correct");
+      renderNavigation();
+      return;
+    }
     logEvent("substep_complete");
     if (currentSubstep === steps[currentStep].substeps.length - 1) {
       completedSteps.add(currentStep);
@@ -464,6 +515,8 @@ startBtn.addEventListener("click", function startRun() {
   if (isRunning) closeSession("restarted");
   document.body.classList.remove("guide-photo-visible");
   currentStep = 0; currentSubstep = 0; errors = 0;
+  frontier = 0; actionProgress.clear(); acknowledgedHazards.clear();
+  clearTimeout(navigationTimer); navigationLocked = false;
   isRunning = true; isPaused = false; pauseBtn.textContent = "Pause";
   renderTabs();
   sessionStart = performance.now();
@@ -473,12 +526,35 @@ startBtn.addEventListener("click", function startRun() {
   else renderManual();
   logEvent("procedure_start"); showAction(0, 0);
 });
-// Revisited actions intentionally start with fresh click progress.
+// History navigation never repeats actions or reopens safety warnings.
 backBtn.addEventListener("click", function goBack() {
-  if (mode === "manual" || !isRunning || isPaused || hazardOpen || (currentStep === 0 && currentSubstep === 0)) return;
-  logEvent("back");
-  if (currentSubstep > 0) showAction(currentStep, currentSubstep - 1);
-  else { const previous = currentStep - 1; showAction(previous, steps[previous].substeps.length - 1); }
+  if (backBtn.disabled) return;
+  logEvent("step_back", { destinationActionIndex: actionIndex() - 1 });
+  lockNavigation(); visitAction(actionIndex() - 1);
+});
+nextBtn.addEventListener("click", function confirmAction() {
+  if (nextBtn.disabled) return;
+  lockNavigation();
+  if (isReviewing()) {
+    logEvent("history_next", { destinationActionIndex: actionIndex() + 1 });
+    visitAction(actionIndex() + 1); return;
+  }
+  logEvent("step_confirmed");
+  logEvent("substep_complete");
+  if (currentSubstep === steps[currentStep].substeps.length - 1) logEvent("step_complete");
+  frontier = actionIndex() + 1;
+  syncCompletedSteps();
+  nextAction();
+});
+redoBtn.addEventListener("click", function redoAction() {
+  if (redoBtn.disabled) return;
+  const index = actionIndex();
+  logEvent("step_redo", { invalidatedFromActionIndex: index, previousFrontier: frontier });
+  frontier = index;
+  for (const key of [...actionProgress.keys()]) if (key >= index) actionProgress.delete(key);
+  for (const key of [...acknowledgedHazards]) if (key >= index) acknowledgedHazards.delete(key);
+  syncCompletedSteps();
+  lockNavigation(); visitAction(index);
 });
 pauseBtn.addEventListener("click", function togglePause() {
   if (!isRunning || hazardOpen) return;
@@ -509,7 +585,7 @@ endBtn.addEventListener("click", function endRun() {
 function exportLogs() {
   if (!sessions.length) return;
   logEvent("log_export");
-  const payload = { schemaVersion: 4, prototypeVersion: "10-single-task",
+  const payload = { schemaVersion: 5, prototypeVersion: "v3-confirmed-guide",
     exportedAt: new Date().toISOString(), procedures: procedureCatalog,
     timing: "elapsedMs includes pauses/loading; indices are zero-based",
     errorKinds: "wrong_part = click on another part's area; miss = click on the photo outside every part area",
