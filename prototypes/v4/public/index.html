@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Step at a Time</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="mainMenu" class="main-menu" aria-labelledby="menuHeading">
+    <div class="menu-content">
+      <h1 id="menuHeading" tabindex="-1">One Step at a Time</h1>
+      <p class="menu-intro">Follow a computer maintenance procedure using either a Manual or an Interactive guide.</p>
+      <ol class="menu-instructions">
+        <li>Choose a procedure below.</li>
+        <li>Select Manual or Interactive guide, then press Start.</li>
+        <li>Read the instructions on the left and click the parts in the hardware photo on the right.</li>
+        <li>Use Pause to take a break, or End run to stop. Return here when your run is finished.</li>
+      </ol>
+      <div class="procedure-cards">
+        <button type="button" class="procedure-card" data-procedure="procedures/ram.json"><span>Replace RAM</span><small>Remove the old memory and install replacement RAM.</small></button>
+        <button type="button" class="procedure-card" data-procedure="procedures/gpu.json"><span>Replace graphics card</span><small>Remove the old graphics card and install a replacement.</small></button>
+      </div>
+      <p id="menuStatus" role="status" aria-live="polite"></p>
+      <button id="menuExportBtn" type="button" disabled>Export log</button>
+      <p class="menu-note">Logs stay available while this page remains open. Export them before refreshing or closing the page.</p>
+    </div>
+  </main>
+  <div id="workspace" class="workspace" data-mode="manual" hidden>
+
+    <!-- Top bar: title and the two conditions. Tabs are locked while a run is active. -->
+    <header class="topbar">
+      <h1 id="procedureHeading" tabindex="-1">One Step at a Time</h1>
+      <nav class="tabs" role="tablist" aria-label="Instruction format">
+        <button id="tabManual" class="tab" role="tab" data-mode="manual" aria-selected="true">Manual</button>
+        <button id="tabGuide" class="tab" role="tab" data-mode="guide" aria-selected="false">Interactive guide</button>
+      </nav>
+      <button id="tourBtn" type="button" title="Replay the tour of both modes">Page tour</button>
+      <button id="menuBtn" type="button">Main menu</button>
+      <p id="tabHint" class="sr-only" role="status"></p>
+    </header>
+
+    <div class="layout">
+
+      <!-- LEFT: Manual or Guide, with an overlay task drawer. -->
+      <section class="panel instructions-side" aria-labelledby="leftTitle">
+        <h2 id="leftTitle" class="panel-title">
+          <span class="manual-only">INSTRUCTIONS</span>
+          <span class="guide-only">GUIDE</span>
+        </h2>
+
+        <!-- Manual condition: plain text of all steps, no progress state. -->
+        <div id="manualView" class="manual-view manual-only">
+          <p id="manualPlaceholder" class="placeholder">Press Start to show the instructions.</p>
+          <ol id="manualList" class="manual-list" hidden></ol>
+        </div>
+
+        <p id="guidePlaceholder" class="placeholder guide-placeholder guide-only">Press Start to show the instructions.</p>
+
+        <!-- Interactive guide condition: task list + highlighted (not clickable) photo. -->
+        <div id="guideView" class="guide-view guide-only">
+          <div class="guide-main">
+            <div id="guideBox" class="scene-box guide-box">
+              <div id="guideScene" class="scene guide-scene">
+                <img id="guideImg" src="images/full_case.jpg" alt="Guide photo with the target part highlighted" draggable="false" />
+                <svg id="guideOverlay" viewBox="0 0 2016 2112" preserveAspectRatio="none" aria-hidden="true">
+                  <g id="guideAreas"></g>
+                </svg>
+              </div>
+            </div>
+            <p id="instruction" class="instruction" aria-live="polite">Press Start to begin.</p>
+          </div>
+        </div>
+
+        <button id="taskToggle" class="task-toggle guide-only" type="button" aria-controls="taskListPanel" aria-expanded="false" aria-label="Open task list" title="Open task list" disabled><span aria-hidden="true">&#8250;</span></button>
+        <button id="drawerScrim" class="drawer-scrim guide-only" type="button" aria-label="Close task list" hidden tabindex="-1"></button>
+        <section id="taskListPanel" class="task-list-panel guide-only" aria-labelledby="taskListTitle" hidden inert>
+          <div class="drawer-heading"><h3 id="taskListTitle">Task list</h3><button id="taskClose" class="task-close" type="button" aria-label="Close task list">Close</button></div>
+          <p id="taskListProgress" class="task-list-progress" role="status" aria-live="polite"></p>
+          <ol id="taskList" class="task-list"></ol>
+        </section>
+
+        <!-- Current Guide action/review status. -->
+        <p id="reviewStatus" class="panel-caption guide-only" role="status" aria-live="polite">The highlighted part shows what to do. You cannot click this side.</p>
+      </section>
+
+      <!-- RIGHT: hardware simulation, identical in both tabs, never highlighted. -->
+      <section class="panel hardware-side" aria-labelledby="rightTitle">
+        <h2 id="rightTitle" class="panel-title">HARDWARE</h2>
+        <div id="hardwareBox" class="scene-box hardware-box">
+          <div id="hardwareScene" class="scene hardware-scene">
+            <img id="machine" src="images/full_case.jpg" alt="Computer case" draggable="false" />
+            <svg id="overlay" class="hardware-overlay" viewBox="0 0 2016 2112" preserveAspectRatio="none">
+              <!-- Rebuilt on each substep: photo-sized miss area first, part areas above it. -->
+              <g id="clickAreas"></g>
+            </svg>
+          </div>
+        </div>
+        <p id="feedback" class="feedback"></p>
+      </section>
+
+    </div>
+
+    <!-- Navigation and run controls align with the two panels. -->
+    <div class="bottom-bar">
+    <div id="guideNav" class="guide-nav guide-only" aria-label="Guide navigation">
+      <div class="nav-pair">
+        <button id="backBtn" type="button" disabled>Back</button>
+        <button id="nextBtn" type="button" disabled>Next</button>
+        <button id="redoBtn" class="redo-button" type="button" disabled aria-label="Redo this substep" title="Redo this substep">Redo</button>
+      </div>
+    </div>
+    <section class="controls">
+      <button id="startBtn" disabled>Start</button>
+      <button id="pauseBtn">Pause</button>
+      <button id="endBtn" class="end-button" type="button" disabled>End run</button>
+      <button id="exportBtn" disabled>Export log</button>
+    </section>
+    </div>
+  </div>
+
+  <div id="errorWarning" class="error-warning" role="alert" aria-atomic="true" hidden></div>
+
+  <dialog id="hazardDialog" aria-labelledby="hazardTitle" aria-describedby="hazardText">
+    <h2 id="hazardTitle">Safety warning</h2>
+    <p id="hazardText"></p>
+    <button id="hazardDone" type="button">Done</button>
+  </dialog>
+  <dialog id="tourDialog" aria-labelledby="tourTitle" aria-describedby="tourText">
+    <div id="tourPreview" class="tour-preview" aria-hidden="true" inert></div>
+    <div id="tourSpotlight" aria-hidden="true"></div>
+    <section id="tourCard" class="tour-card">
+      <p id="tourProgress" class="tour-progress" role="status" aria-live="polite"></p>
+      <h2 id="tourTitle"></h2>
+      <p id="tourText"></p>
+      <div class="tour-controls">
+        <button id="tourSkip" type="button">Skip tour</button>
+        <button id="tourBack" type="button">Back</button>
+        <button id="tourNext" type="button">Next</button>
+      </div>
+    </section>
+  </dialog>
+  <script src="app.js"></script>
+  <script src="tour.js"></script>
+</body>
+</html>
