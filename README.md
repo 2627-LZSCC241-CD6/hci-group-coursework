@@ -134,48 +134,66 @@ Interpretation details of the implementation:
 - Event indices are zero-based; `stepId` preserves the identifier from the procedure JSON.
 - Session outcomes distinguish `completed`, `aborted` and `restarted`; a session exported while active can still be `running`.
 - Redo changes current progress but does not erase historical events or errors.
-
 ## Evaluation
 
-We compared two ways of giving instructions, a text **Manual** and an **Interactive guide**, in user testing with RAM and graphics card tasks. We measured usability with the System Usability Scale (SUS) and workload with an adapted Raw NASA-TLX.
+We compared two instruction formats, a text **Manual** and an **Interactive guide**, using two simulated PC maintenance tasks: **Replace RAM** and **Replace graphics card**.
 
 ### Study design
 
-We used a within-subject design with 8 users, so every user used both the Manual and the Interactive guide. The order was counterbalanced:
+We used a within-subject design with 8 participants: each participant used both formats, one for each task. Each participant followed one of four protocols, which set the order of the formats and tasks. Each protocol was used for 2 participants.
 
-| Protocols | Users | Used first | Used second |
-|---|---|---|---|
-| A and C | 4 | Text Manual | Interactive guide |
-| B and D | 4 | Interactive guide | Text Manual |
+| Protocol | First task | Second task |
+|---|---|---|
+| A | Replace RAM with the Manual | Replace graphics card with the Interactive guide |
+| B | Replace RAM with the Interactive guide | Replace graphics card with the Manual |
+| C | Replace graphics card with the Manual | Replace RAM with the Interactive guide |
+| D | Replace graphics card with the Interactive guide | Replace RAM with the Manual |
 
-RAM and graphics card also each came first 4 times.
+This balanced the order:
+
+- 4 participants started with the Manual and 4 started with the Interactive guide.
+- 4 participants started with Replace RAM and 4 started with Replace graphics card.
+
+Before the two tasks, participants practised with both formats. Practice runs are not included in the results.
+
+We used two questionnaires:
+
+- **NASA Task Load Index (NASA-TLX):** measures workload. Participants filled in an adapted Raw NASA-TLX after each task.
+- **System Usability Scale (SUS):** measures usability. Participants filled it in once, about the Interactive guide only.
 
 ### Summary
 
-| Measure | Responses | Result | Interpretation |
+| Questionnaire | What it covers | Responses | Result |
 |---|---|---|---|
-| SUS, Interactive guide (higher is better) | 8 | **62.5 / 100** | Below the common benchmark of 68 |
-| Workload, adapted Raw NASA-TLX (lower is better) | 16 per question | **29.9 / 100** | Fairly low |
+| SUS (higher is better) | Interactive guide | 8 | **62.5 / 100**, below the common benchmark of 68 |
+| NASA-TLX (lower is better) | All tasks, both formats combined | 16 | **29.9 / 100**, fairly low workload |
 
-- **Usability is "OK" but needs improvement.** The SUS score is not a percentile.
-- **Users are split.** Three respondents scored the Interactive guide 90 or higher, while the other five scored below 60.
-- **Strongest areas:** integration of functions, low complexity and quick learning (68.8 each).
-- **Weakest areas:** willingness to use it frequently and how much users had to learn before starting (56.3 each).
-- **Effort was the highest workload item** (37.5). 5 of 16 responses reported working hard or extremely hard.
-- **Task success needs attention.** Only 8 of 16 responses reported completing the task with no more than small problems.
-- **Physical demand was very low** (18.8).
+#### Usability of the Interactive guide (SUS)
+
+- Usability is "OK" but needs improvement. The SUS score is not a percentile.
+- Opinions differed widely: 3 of the 8 participants gave the guide a SUS score of 90 or more, while the other 5 gave it less than 60.
+- The best-rated SUS statements were about how well the functions were integrated, low complexity and quick learning (68.8 out of 100 each).
+- The worst-rated SUS statements were about wanting to use the guide frequently and how much participants had to learn before starting (56.3 out of 100 each).
+
+#### Workload across both formats (NASA-TLX)
+
+- Effort had the highest workload score (37.5 out of 100). In 5 of 16 responses, participants had to work hard or extremely hard.
+- In only 8 of 16 responses did participants complete the task with no more than small problems.
+- Physical demand had the lowest workload score (18.8 out of 100).
 
 #### Recommendations
 
-1. Hold short follow-up interviews to find out what made the Interactive guide hard to use for the lower-scoring group.
+1. Hold short follow-up interviews to find out what makes the Interactive guide hard to use.
 2. Consider adding a quick-start tutorial.
-3. Test again after the changes. With only 8 users, treat these figures as indicative.
+3. Test again after the changes.
 
 ### Anonymised user testing results
 
-#### System Usability Scale: Interactive guide
+Results are shown only as combined figures to protect participants' anonymity.
 
-Question 5 of the survey: *How much do you agree with each statement about the Interactive guide?* (8 responses)
+#### SUS: Interactive guide
+
+*How much do you agree with each statement about the Interactive guide?* (8 responses)
 
 | # | Statement | Type | Average (1–5) | Score /100 |
 |---|---|---|---|---|
@@ -192,7 +210,7 @@ Question 5 of the survey: *How much do you agree with each statement about the I
 | | **Overall** | | | **62.5** |
 
 <details>
-<summary>Response distribution, scores per respondent and scoring method</summary>
+<summary>Response distribution and scoring method</summary>
 
 **Response distribution**
 
@@ -211,15 +229,9 @@ Question 5 of the survey: *How much do you agree with each statement about the I
 | 9 | 37.5% | 0% | 62.5% |
 | 10 | 50% | 12.5% | 37.5% |
 
-**Score per respondent**
-
-| Respondent | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|
-| SUS score | 57.5 | 55 | 90 | 35 | 90 | 45 | 35 | 92.5 |
-
 **Scoring method**
 
-Responses were coded from 1 (Strongly disagree) to 5 (Strongly agree).
+Each answer was given a number from 1 (Strongly disagree) to 5 (Strongly agree). Scores out of 100 were then calculated as follows:
 
 - Positive statements: (average − 1) ÷ 4 × 100
 - Negative statements: (5 − average) ÷ 4 × 100
@@ -227,19 +239,22 @@ Responses were coded from 1 (Strongly disagree) to 5 (Strongly agree).
 
 </details>
 
-#### Workload: adapted Raw NASA-TLX
+#### NASA-TLX: both formats combined
 
-Questions 7–12 of the survey, with 16 responses per question. Answer options are scored 0, 25, 50, 75 and 100, then averaged. **Lower is better.**
+The table shows all six NASA-TLX ratings (16 responses each). In the questionnaire, these are questions 7–12. Questions 1–6 are not workload ratings: 1–4 cover age and consent, and 5–6 record the format and task (8 responses for each format and each task).
 
-| Question | Responses per option (best to worst) | Score /100 |
+Answer options are scored 0, 25, 50, 75 and 100, then averaged. **Lower is better.**
+
+| Rating | Responses per option (best to worst) | Score /100 |
 |---|---|---|
-| 7. Mental demand | 3, 6, 5, 2, 0 | 34.4 |
-| 8. Physical demand | 7, 6, 3, 0, 0 | 18.8 |
-| 9. Time pressure | 4, 7, 4, 1, 0 | 28.1 |
-| 10. Performance (0 = full success) | 3, 5, 6, 2, 0 | 35.9 |
-| 11. Effort | 3, 8, 0, 4, 1 | 37.5 |
-| 12. Frustration | 7, 4, 3, 2, 0 | 25.0 |
+| Mental demand | 3, 6, 5, 2, 0 | 34.4 |
+| Physical demand | 7, 6, 3, 0, 0 | 18.8 |
+| Time pressure | 4, 7, 4, 1, 0 | 28.1 |
+| Performance (0 = full success) | 3, 5, 6, 2, 0 | 35.9 |
+| Effort | 3, 8, 0, 4, 1 | 37.5 |
+| Frustration | 7, 4, 3, 2, 0 | 25.0 |
 | **Overall** | | **29.9** |
+
 
 
 
