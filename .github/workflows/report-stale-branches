@@ -1,0 +1,85 @@
+name: Report stale branches
+
+on:
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report-stale-branches:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Find branches with no recent commits
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const staleAfterDays = 4;
+            const cutoff = Date.now() - staleAfterDays * 24 * 60 * 60 * 1000;
+            const { owner, repo } = context.repo;
+
+            const repository = await github.rest.repos.get({ owner, repo });
+            const defaultBranch = repository.data.default_branch;
+
+            const branches = await github.paginate(
+              github.rest.repos.listBranches,
+              { owner, repo, per_page: 100 }
+            );
+
+            const stale = [];
+
+            for (const branch of branches) {
+              if (branch.name === defaultBranch) continue;
+
+              const { data: commit } = await github.rest.repos.getCommit({
+                owner,
+                repo,
+                ref: branch.commit.sha
+              });
+
+              const committedAt =
+                commit.commit.committer?.date ??
+                commit.commit.author?.date;
+
+              if (!committedAt) continue;
+
+              const committedAtMs = Date.parse(committedAt);
+
+              if (!Number.isNaN(committedAtMs) && committedAtMs < cutoff) {
+                stale.push({
+                  name: branch.name,
+                  date: committedAt,
+                  days: Math.floor(
+                    (Date.now() - committedAtMs) / (24 * 60 * 60 * 1000)
+                  )
+                });
+              }
+            }
+
+            stale.sort((a, b) => a.name.localeCompare(b.name));
+
+            await core.summary
+              .addHeading(`Branches inactive for more than ${staleAfterDays} days`)
+              .addRaw(`Default branch \`${defaultBranch}\` is excluded. No branches are changed or deleted.\n\n`)
+              .addTable([
+                [
+                  { data: 'Branch', header: true },
+                  { data: 'Last commit (UTC)', header: true },
+                  { data: 'Days inactive', header: true }
+                ],
+                ...stale.map(branch => [
+                  `\`${branch.name}\``,
+                  branch.date,
+                  String(branch.days)
+                ])
+              ])
+              .write();
+
+            if (stale.length === 0) {
+              core.info(`No branches have been inactive for more than ${staleAfterDays} days.`);
+            } else {
+              core.notice(`Found ${stale.length} stale branch(es).`);
+            }
