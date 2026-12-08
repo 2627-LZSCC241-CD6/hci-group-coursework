@@ -137,15 +137,111 @@ Interpretation details of the implementation:
 
 ## Evaluation
 
-To be added by the evaluation lead.
+We compared two ways of giving instructions, a text **Manual** and an **Interactive guide**, in user testing with RAM and graphics card tasks. We measured usability with the System Usability Scale (SUS) and workload with an adapted Raw NASA-TLX.
+
+### Study design
+
+We used a within-subject design with 8 users, so every user used both the Manual and the Interactive guide. The order was counterbalanced:
+
+| Protocols | Users | Used first | Used second |
+|---|---|---|---|
+| A and C | 4 | Text Manual | Interactive guide |
+| B and D | 4 | Interactive guide | Text Manual |
+
+RAM and graphics card also each came first 4 times.
 
 ### Summary
 
-To be added by the evaluation lead.
+| Measure | Responses | Result | Interpretation |
+|---|---|---|---|
+| SUS, Interactive guide (higher is better) | 8 | **62.5 / 100** | Below the common benchmark of 68 |
+| Workload, adapted Raw NASA-TLX (lower is better) | 16 per question | **29.9 / 100** | Fairly low |
+
+- **Usability is "OK" but needs improvement.** The SUS score is not a percentile.
+- **Users are split.** Three respondents scored the Interactive guide 90 or higher, while the other five scored below 60.
+- **Strongest areas:** integration of functions, low complexity and quick learning (68.8 each).
+- **Weakest areas:** willingness to use it frequently and how much users had to learn before starting (56.3 each).
+- **Effort was the highest workload item** (37.5). 5 of 16 responses reported working hard or extremely hard.
+- **Task success needs attention.** Only 8 of 16 responses reported completing the task with no more than small problems.
+- **Physical demand was very low** (18.8).
+
+#### Recommendations
+
+1. Hold short follow-up interviews to find out what made the Interactive guide hard to use for the lower-scoring group.
+2. Consider adding a quick-start tutorial.
+3. Test again after the changes. With only 8 users, treat these figures as indicative.
 
 ### Anonymised user testing results
 
-To be added by the evaluation lead.
+#### System Usability Scale: Interactive guide
+
+Question 5 of the survey: *How much do you agree with each statement about the Interactive guide?* (8 responses)
+
+| # | Statement | Type | Average (1–5) | Score /100 |
+|---|---|---|---|---|
+| 1 | I think that I would like to use the Interactive guide frequently. | Positive | 3.25 | 56.3 |
+| 2 | I found the Interactive guide unnecessarily complex. | Negative | 2.25 | 68.8 |
+| 3 | I thought the Interactive guide was easy to use. | Positive | 3.38 | 59.4 |
+| 4 | I think that I would need the support of a technical person to be able to use the Interactive guide. | Negative | 2.50 | 62.5 |
+| 5 | I found the various functions in the Interactive guide were well integrated. | Positive | 3.75 | 68.8 |
+| 6 | I thought there was too much inconsistency in the Interactive guide. | Negative | 2.38 | 65.6 |
+| 7 | I would imagine that most people would learn to use the Interactive guide very quickly. | Positive | 3.75 | 68.8 |
+| 8 | I found the Interactive guide very cumbersome to use. | Negative | 2.63 | 59.4 |
+| 9 | I felt very confident using the Interactive guide. | Positive | 3.38 | 59.4 |
+| 10 | I needed to learn a lot of things before I could get going with the Interactive guide. | Negative | 2.75 | 56.3 |
+| | **Overall** | | | **62.5** |
+
+<details>
+<summary>Response distribution, scores per respondent and scoring method</summary>
+
+**Response distribution**
+
+"Disagree" and "Agree" include the "Strongly" responses. For statements 2, 4, 6, 8 and 10, disagreeing is the good result.
+
+| # | Disagree | Neutral | Agree |
+|---|---|---|---|
+| 1 | 12.5% | 50% | 37.5% |
+| 2 | 50% | 37.5% | 12.5% |
+| 3 | 37.5% | 25% | 37.5% |
+| 4 | 50% | 12.5% | 37.5% |
+| 5 | 0% | 37.5% | 62.5% |
+| 6 | 50% | 50% | 0% |
+| 7 | 12.5% | 25% | 62.5% |
+| 8 | 50% | 12.5% | 37.5% |
+| 9 | 37.5% | 0% | 62.5% |
+| 10 | 50% | 12.5% | 37.5% |
+
+**Score per respondent**
+
+| Respondent | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| SUS score | 57.5 | 55 | 90 | 35 | 90 | 45 | 35 | 92.5 |
+
+**Scoring method**
+
+Responses were coded from 1 (Strongly disagree) to 5 (Strongly agree).
+
+- Positive statements: (average − 1) ÷ 4 × 100
+- Negative statements: (5 − average) ÷ 4 × 100
+- Overall: average of the 10 statement scores
+
+</details>
+
+#### Workload: adapted Raw NASA-TLX
+
+Questions 7–12 of the survey, with 16 responses per question. Answer options are scored 0, 25, 50, 75 and 100, then averaged. **Lower is better.**
+
+| Question | Responses per option (best to worst) | Score /100 |
+|---|---|---|
+| 7. Mental demand | 3, 6, 5, 2, 0 | 34.4 |
+| 8. Physical demand | 7, 6, 3, 0, 0 | 18.8 |
+| 9. Time pressure | 4, 7, 4, 1, 0 | 28.1 |
+| 10. Performance (0 = full success) | 3, 5, 6, 2, 0 | 35.9 |
+| 11. Effort | 3, 8, 0, 4, 1 | 37.5 |
+| 12. Frustration | 7, 4, 3, 2, 0 | 25.0 |
+| **Overall** | | **29.9** |
+
+
 
 ## Development checks and limitations
 
