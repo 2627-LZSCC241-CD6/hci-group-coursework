@@ -587,7 +587,7 @@ endBtn.addEventListener("click", function endRun() {
 function exportLogs() {
   if (!sessions.length) return;
   logEvent("log_export");
-  const payload = { schemaVersion: 6, prototypeVersion: "v3-two-mode-tour-clean",
+  const payload = { schemaVersion: 6, prototypeVersion: "v4",
     exportedAt: new Date().toISOString(), procedures: procedureCatalog,
     timing: "elapsedMs includes pauses/loading; indices are zero-based",
     errorKinds: "wrong_part = click on another part's area; miss = click on the photo outside every part area",
